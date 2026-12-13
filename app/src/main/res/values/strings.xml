@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">TapCoin</string>
+    <string name="google_sign_in_title">TapCoin Cloud Sync</string>
+    <string name="google_sign_in_subtitle">Sign in with Google to save your TC + Mobile account and coins safely in Firebase Cloud.</string>
+    <string name="cloud_backup_note">Data Firebase mein save hoga — App delete karne par bhi Coins aur ID wapas milenge.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+</resources>
+

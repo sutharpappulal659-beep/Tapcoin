@@ -1,0 +1,227 @@
+{
+  "entities": {
+    "PlayerAccount": {
+      "title": "PlayerAccount",
+      "description": "Cloud-persisted TapCoin player account keyed by TC + 10-digit mobile number.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "playerId": {
+          "type": "string",
+          "description": "Unique TapCoin player ID formatted as TC followed by the 10-digit mobile number."
+        },
+        "mobile": {
+          "type": "string",
+          "description": "10-digit mobile number associated with this player account."
+        },
+        "userName": {
+          "type": "string",
+          "description": "Display name of the TapCoin player."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Current TapCoin coin balance."
+        },
+        "totalTaps": {
+          "type": "integer",
+          "description": "Cumulative number of taps recorded by the player."
+        },
+        "blocked": {
+          "type": "boolean",
+          "description": "Admin moderation flag indicating whether the account is blocked."
+        },
+        "lastCheckinDay": {
+          "type": "string",
+          "description": "YYYY-MM-DD key of the last daily check-in reward claimed."
+        },
+        "lastShareDay": {
+          "type": "string",
+          "description": "YYYY-MM-DD key of the last share reward claimed."
+        },
+        "milestoneClaimed": {
+          "type": "boolean",
+          "description": "Whether the 25-tap milestone reward has been claimed."
+        },
+        "withdrawRequests": {
+          "type": "array",
+          "description": "Bounded list (max 50) of player request maps."
+        },
+        "history": {
+          "type": "array",
+          "description": "Bounded list (max 30) of recent coin activity maps."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account was first created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last account sync (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "playerId",
+        "mobile",
+        "userName",
+        "coins",
+        "totalTaps",
+        "blocked",
+        "lastCheckinDay",
+        "lastShareDay",
+        "milestoneClaimed",
+        "withdrawRequests",
+        "history",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DownloadTaskSubmission": {
+      "title": "DownloadTaskSubmission",
+      "description": "User screenshot proof submission for the App Download करो - 100 Coin task awaiting Admin approval.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the submitting user."
+        },
+        "playerId": {
+          "type": "string",
+          "description": "Player ID (TC + 10-digit mobile)."
+        },
+        "mobile": {
+          "type": "string",
+          "description": "10-digit mobile number of the submitting player."
+        },
+        "userName": {
+          "type": "string",
+          "description": "Display name of the submitting player."
+        },
+        "taskId": {
+          "type": "string",
+          "description": "Task identifier (e.g., app_download_100)."
+        },
+        "taskTitle": {
+          "type": "string",
+          "description": "Task title shown to user and admin."
+        },
+        "rewardCoins": {
+          "type": "integer",
+          "description": "Coin reward granted on Admin approval (100 Coins per ₹1 task reward)."
+        },
+        "screenshotDataUrl": {
+          "type": "string",
+          "description": "Compressed JPEG Base64 data URL of the uploaded screenshot proof."
+        },
+        "status": {
+          "type": "string",
+          "description": "Moderation status: PENDING, APPROVED, or REJECTED."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when screenshot was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when submission was last updated."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "playerId",
+        "mobile",
+        "userName",
+        "taskId",
+        "taskTitle",
+        "rewardCoins",
+        "screenshotDataUrl",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TapTask": {
+      "title": "TapTask",
+      "description": "Admin-created earning task visible to all TapCoin users.",
+      "type": "object",
+      "properties": {
+        "taskType": {
+          "type": "string",
+          "description": "Task category: my (मेरे वाले Task) or shop (दुकान वाले Task)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the task (e.g., Instagram Follow करो)."
+        },
+        "priceRupees": {
+          "type": "integer",
+          "description": "Reward value in INR rupees."
+        },
+        "rewardCoins": {
+          "type": "integer",
+          "description": "Coin reward equal to priceRupees * 100."
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the verified Admin creator."
+        },
+        "adminMobile": {
+          "type": "string",
+          "description": "Authorized admin mobile verification number."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether this task is currently active and shown to users."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was last updated."
+        }
+      },
+      "required": [
+        "taskType",
+        "title",
+        "priceRupees",
+        "rewardCoins",
+        "createdByUid",
+        "adminMobile",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/players/{playerId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerAccount"
+      },
+      "description": "Stores each authenticated user's TapCoin player account keyed by TC + 10-digit mobile number."
+    },
+    "/users/{userId}/players/{playerId}/download_tasks/{submissionId}": {
+      "schema": {
+        "$ref": "#/entities/DownloadTaskSubmission"
+      },
+      "description": "Stores screenshot proof uploads for App Download and Admin-added tasks."
+    },
+    "/tasks/{taskId}": {
+      "schema": {
+        "$ref": "#/entities/TapTask"
+      },
+      "description": "Global Admin-published tasks readable by all authenticated users."
+    }
+  }
+}

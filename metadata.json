@@ -1,0 +1,6 @@
+{
+  "name": "TapCoin",
+  "description": "TapCoin - Treasure Tracker App, Free, No Payment. Earn and track virtual coins with daily rewards, spin wheel, tasks, referrals, and leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

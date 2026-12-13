@@ -1,0 +1,287 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             ('email' in request.auth.token) &&
+             ('email_verified' in request.auth.token) &&
+             request.auth.token.email == 'pappulalsuthar26@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+             id.size() == 12 &&
+             id.matches('^TC[0-9]{10}$');
+    }
+
+    function isValidUserId(userId) {
+      return userId is string &&
+             userId.size() >= 1 &&
+             userId.size() <= 128 &&
+             userId.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSubmissionId(id) {
+      return id is string &&
+             id.size() >= 1 &&
+             id.size() <= 128 &&
+             id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPlayerAccount(data, userId, playerId) {
+      return data.ownerUid is string &&
+             data.ownerUid == userId &&
+             data.ownerUid.size() <= 128 &&
+             data.playerId is string &&
+             data.playerId == playerId &&
+             isValidId(data.playerId) &&
+             data.mobile is string &&
+             data.mobile.matches('^[0-9]{10}$') &&
+             ('TC' + data.mobile) == data.playerId &&
+             data.userName is string &&
+             data.userName.size() >= 1 &&
+             data.userName.size() <= 40 &&
+             data.coins is int &&
+             data.coins >= 0 &&
+             data.coins <= 1000000000 &&
+             (!('walletPaise' in data) || (data.walletPaise is int && data.walletPaise >= 0 && data.walletPaise <= 1000000000)) &&
+             (!('totalConvertedCoins' in data) || (data.totalConvertedCoins is int && data.totalConvertedCoins >= 0 && data.totalConvertedCoins <= 1000000000)) &&
+             (!('totalApprovedRupeesPaise' in data) || (data.totalApprovedRupeesPaise is int && data.totalApprovedRupeesPaise >= 0 && data.totalApprovedRupeesPaise <= 1000000000)) &&
+             (!('withdrawSubmittedView' in data) || data.withdrawSubmittedView is bool) &&
+             (!('lastSubmittedText' in data) || (data.lastSubmittedText is string && data.lastSubmittedText.size() <= 200)) &&
+             data.totalTaps is int &&
+             data.totalTaps >= 0 &&
+             data.totalTaps <= 1000000000 &&
+             data.blocked is bool &&
+             data.lastCheckinDay is string &&
+             data.lastCheckinDay.size() <= 20 &&
+             data.lastShareDay is string &&
+             data.lastShareDay.size() <= 20 &&
+             data.milestoneClaimed is bool &&
+             data.withdrawRequests is list &&
+             data.withdrawRequests.size() <= 50 &&
+             (data.withdrawRequests.size() == 0 || data.withdrawRequests[0] is map) &&
+             data.history is list &&
+             data.history.size() <= 30 &&
+             (data.history.size() == 0 || data.history[0] is map) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/players/{playerId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(playerId);
+      allow list: if isOwner(userId) || isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidUserId(userId) &&
+                       isValidId(playerId) &&
+                       (isOwner(userId) || isAdmin()) &&
+                       incoming().keys().hasAll([
+                         'ownerUid', 'playerId', 'mobile', 'userName',
+                         'coins', 'totalTaps', 'blocked', 'lastCheckinDay',
+                         'lastShareDay', 'milestoneClaimed', 'withdrawRequests',
+                         'history', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerUid', 'playerId', 'mobile', 'userName',
+                         'coins', 'totalTaps', 'blocked', 'lastCheckinDay',
+                         'lastShareDay', 'milestoneClaimed', 'withdrawRequests',
+                         'history', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().blocked == false &&
+                       isValidPlayerAccount(incoming(), userId, playerId);
+
+      allow update: if isSignedIn() &&
+                       isValidUserId(userId) &&
+                       isValidId(playerId) &&
+                       isValidPlayerAccount(incoming(), userId, playerId) &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().playerId == existing().playerId &&
+                       incoming().mobile == existing().mobile &&
+                       incoming().createdAt == existing().createdAt && (
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'userName', 'coins', 'totalTaps', 'blocked',
+                            'lastCheckinDay', 'lastShareDay', 'milestoneClaimed',
+                            'withdrawRequests', 'history', 'updatedAt'
+                          ])) ||
+                         (isOwner(userId) &&
+                          existing().blocked == false &&
+                          incoming().blocked == existing().blocked &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'userName', 'coins', 'totalTaps', 'lastCheckinDay',
+                            'lastShareDay', 'milestoneClaimed', 'withdrawRequests',
+                            'history', 'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if isValidId(playerId) && (isOwner(userId) || isAdmin());
+
+      match /download_tasks/{submissionId} {
+        function isValidDownloadTaskSubmission(data) {
+          return data.ownerUid is string &&
+                 data.ownerUid == userId &&
+                 data.ownerUid.size() <= 128 &&
+                 data.playerId is string &&
+                 data.playerId == playerId &&
+                 isValidId(data.playerId) &&
+                 data.mobile is string &&
+                 data.mobile.matches('^[0-9]{10}$') &&
+                 ('TC' + data.mobile) == data.playerId &&
+                 data.userName is string &&
+                 data.userName.size() >= 1 &&
+                 data.userName.size() <= 40 &&
+                 data.taskId is string &&
+                 data.taskId.size() >= 1 &&
+                 data.taskId.size() <= 40 &&
+                 data.taskTitle is string &&
+                 data.taskTitle.size() >= 1 &&
+                 data.taskTitle.size() <= 80 &&
+                 data.rewardCoins is int &&
+                 data.rewardCoins >= 100 &&
+                 data.rewardCoins <= 1000000 &&
+                 data.screenshotDataUrl is string &&
+                 data.screenshotDataUrl.size() >= 30 &&
+                 data.screenshotDataUrl.size() <= 250000 &&
+                 data.screenshotDataUrl.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$') &&
+                 data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+                 data.createdAt is timestamp &&
+                 data.createdAt <= request.time &&
+                 data.updatedAt is timestamp &&
+                 data.updatedAt <= request.time;
+        }
+
+        function isValidSubmissionReward(data) {
+          return (data.taskId == 'app_download_100' && data.rewardCoins == 100) ||
+                 (data.taskId == 'instagram_follow_10' && data.rewardCoins == 1000) ||
+                 (data.taskId == 'shop_sharma_kirana_15' && data.rewardCoins == 1500) ||
+                 (exists(/databases/$(database)/documents/tasks/$(data.taskId)) &&
+                  get(/databases/$(database)/documents/tasks/$(data.taskId)).data.rewardCoins == data.rewardCoins);
+        }
+
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(playerId) && isValidSubmissionId(submissionId);
+        allow list: if (isOwner(userId) || isAdmin()) && isValidId(playerId);
+
+        allow create: if isSignedIn() &&
+                         isValidUserId(userId) &&
+                         isValidId(playerId) &&
+                         isValidSubmissionId(submissionId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'ownerUid', 'playerId', 'mobile', 'userName',
+                           'taskId', 'taskTitle', 'rewardCoins',
+                           'screenshotDataUrl', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'ownerUid', 'playerId', 'mobile', 'userName',
+                           'taskId', 'taskTitle', 'rewardCoins',
+                           'screenshotDataUrl', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().status == 'PENDING' &&
+                         isValidDownloadTaskSubmission(incoming()) &&
+                         isValidSubmissionReward(incoming());
+
+        allow update: if isAdmin() &&
+                         isValidUserId(userId) &&
+                         isValidId(playerId) &&
+                         isValidSubmissionId(submissionId) &&
+                         existing().status == 'PENDING' &&
+                         incoming().status in ['APPROVED', 'REJECTED'] &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+                         incoming().ownerUid == existing().ownerUid &&
+                         incoming().playerId == existing().playerId &&
+                         incoming().mobile == existing().mobile &&
+                         incoming().taskId == existing().taskId &&
+                         incoming().taskTitle == existing().taskTitle &&
+                         incoming().rewardCoins == existing().rewardCoins &&
+                         incoming().screenshotDataUrl == existing().screenshotDataUrl &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidDownloadTaskSubmission(incoming());
+
+        allow delete: if isAdmin() && isValidId(playerId) && isValidSubmissionId(submissionId);
+      }
+    }
+
+    match /tasks/{taskId} {
+      function isValidTapTask(data) {
+        return data.taskType is string &&
+               data.taskType in ['my', 'shop'] &&
+               data.title is string &&
+               data.title.size() >= 1 &&
+               data.title.size() <= 80 &&
+               data.priceRupees is int &&
+               data.priceRupees >= 1 &&
+               data.priceRupees <= 10000 &&
+               data.rewardCoins is int &&
+               data.rewardCoins == (data.priceRupees * 100) &&
+               data.createdByUid is string &&
+               data.createdByUid == request.auth.uid &&
+               data.createdByUid.size() <= 128 &&
+               data.adminMobile is string &&
+               data.adminMobile in ['9166552595', '9799671613'] &&
+               data.active is bool &&
+               data.createdAt is timestamp &&
+               data.createdAt <= request.time &&
+               data.updatedAt is timestamp &&
+               data.updatedAt <= request.time;
+      }
+
+      allow get, list: if isSignedIn();
+
+      allow create: if isAdmin() &&
+                       isValidSubmissionId(taskId) &&
+                       incoming().keys().hasAll([
+                         'taskType', 'title', 'priceRupees', 'rewardCoins',
+                         'createdByUid', 'adminMobile', 'active',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'taskType', 'title', 'priceRupees', 'rewardCoins',
+                         'createdByUid', 'adminMobile', 'active',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTapTask(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidSubmissionId(taskId) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTapTask(incoming());
+
+      allow delete: if isAdmin() && isValidSubmissionId(taskId);
+    }
+
+    // Allow bootstrapped admin to list players and download tasks across all users
+    match /{path=**}/players/{playerId} {
+      allow get, list: if isAdmin();
+    }
+
+    match /{path=**}/download_tasks/{submissionId} {
+      allow get, list: if isAdmin();
+    }
+  }
+}

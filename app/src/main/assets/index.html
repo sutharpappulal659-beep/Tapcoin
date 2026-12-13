@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#0A0C12" />
+  <title>TapCoin + Admin Panel</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TapCoin Login System -->
+  <div id="loginBox" class="login-shell">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-badge login-badge">TC</span>
+        <div>
+          <h2>&#128241; Mobile से Login</h2>
+          <p class="card-desc">TapCoin • एक नंबर = एक ID (TC + Mobile)</p>
+        </div>
+      </div>
+
+      <div id="login-cloud-status" class="cloud-sync-pill">&#9729;&#65039; Firebase Cloud Sync • Mobile = TC ID</div>
+
+      <div class="form-group">
+        <label for="mobile">Mobile Number</label>
+        <input
+          type="tel"
+          inputmode="numeric"
+          maxlength="10"
+          id="mobile"
+          placeholder="Mobile Number डालो - 10 अंक"
+          autocomplete="tel-national"
+        />
+      </div>
+
+      <button
+        type="button"
+        id="send-otp-btn"
+        class="secondary-btn full-btn"
+        onclick="sendOTP()"
+      >
+        OTP भेजो
+      </button>
+
+      <div id="otp-demo-notice" class="otp-notice hidden" role="status"></div>
+
+      <div class="form-group">
+        <label for="otp">OTP Code</label>
+        <input
+          type="tel"
+          inputmode="numeric"
+          maxlength="6"
+          id="otp"
+          placeholder="OTP डालो"
+          autocomplete="one-time-code"
+        />
+      </div>
+
+      <button
+        type="button"
+        id="verify-otp-btn"
+        class="primary-btn full-btn"
+        onclick="verifyOTP()"
+      >
+        Login करो
+      </button>
+
+      <p id="loginMsg" class="card-desc" style="text-align:center;" role="status"></p>
+
+      <button
+        type="button"
+        id="forgot-pass-btn"
+        class="forgot-link-btn"
+        onclick="forgotPass()"
+      >
+        Forget Password?
+      </button>
+
+      <button
+        type="button"
+        id="switch-google-login-btn"
+        class="forgot-link-btn"
+        onclick="switchGoogleAccount()"
+      >
+        Switch Google Account
+      </button>
+    </div>
+  </div>
+
+  <div id="appBox" class="app-shell hidden">
+    <!-- Top Header: App Name + Coin Balance -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">TC</span>
+        <div>
+          <div class="brand-name">TapCoin</div>
+          <div class="brand-sub">Welcome! <span id="userMobile">Player</span></div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="header-coin-pill"
+        class="coin-pill"
+        aria-label="Coin Balance and Withdraw"
+      >
+        <span class="coin-icon" aria-hidden="true">&#129689;</span>
+        <span id="coin-balance" class="coin-value">0</span>
+        <span class="coin-unit">Coins</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content">
+      <!-- PAGE 1: HOME -->
+      <section id="page-home" class="page active" aria-label="Home">
+        <!-- AD_SLOT_1: Top Banner Ad at very top of Home Page -->
+        <div
+          id="AD_SLOT_1"
+          class="ad-box ad-banner"
+          data-ad-slot="AD_SLOT_1"
+          data-ad-type="Banner Ad"
+        >
+          <span class="ad-slot-tag">AD_SLOT_1 • Top Banner Ad</span>
+          <div class="ad-here-text">Ad Here</div>
+        </div>
+
+        <div class="tap-arena">
+          <div class="tap-stats-row">
+            <div class="mini-stat-card">
+              <span class="mini-label">Total Taps</span>
+              <strong id="total-taps-value" class="mini-value">0</strong>
+            </div>
+            <div class="mini-stat-card">
+              <span class="mini-label">Next Ad (Every 10 Taps)</span>
+              <strong id="tap-cycle-value" class="mini-value">0 / 10</strong>
+            </div>
+          </div>
+
+          <div class="tap-button-wrap">
+            <button
+              type="button"
+              id="big-tap-button"
+              class="big-tap-btn"
+              aria-label="Tap for +1 Coin"
+            >
+              <span class="tap-coin-emblem" aria-hidden="true">&#129689;</span>
+              <span class="tap-btn-title">TAP</span>
+              <span class="tap-btn-sub">+1 Coin</span>
+            </button>
+            <div id="floating-gain" class="floating-gain" aria-hidden="true">+1</div>
+          </div>
+
+          <div class="player-id-row">
+            <span>Your ID: <strong id="myId">TC0000</strong> | Mobile: <strong id="myMobile">-</strong></span>
+            <span id="admin-id-badge" class="status-pill approved hidden">ADMIN ID</span>
+            <span id="blocked-status-pill" class="status-pill rejected hidden">BLOCKED</span>
+          </div>
+
+          <div id="coin" class="coin-summary-badge">&#129689; 0 Coins</div>
+
+          <p class="tap-hint">
+            Tap the coin button to earn +1 Coin each tap. &bull; Coins: <span id="coins">0</span><span id="coin-count" class="hidden" aria-hidden="true">0</span>
+          </p>
+
+          <div class="form-group home-name-group">
+            <input
+              type="text"
+              id="nameInput"
+              placeholder="अपना नाम डालो"
+              maxlength="24"
+            />
+          </div>
+
+          <div class="home-bonus-actions">
+            <!-- 2. Rewarded Ad - Coin wala -->
+            <button
+              type="button"
+              id="rewarded-10-btn"
+              class="secondary-btn full-btn"
+              onclick="watchAd()"
+            >
+              &#128250; Ad देखो +10 Coins
+            </button>
+
+            <button
+              type="button"
+              id="home-daily-bonus-btn"
+              class="bonus-green-btn full-btn"
+              onclick="dailyBonus()"
+            >
+              &#127873; Daily Bonus - 10 Coin
+            </button>
+
+            <button
+              type="button"
+              id="open-admin-from-home"
+              class="secondary-btn full-btn hidden"
+              onclick="showAdmin()"
+            >
+              &#128272; Admin Panel खोलो
+            </button>
+          </div>
+
+          <!-- 3. BANNER 300x250 - ADSTERRA -->
+          <div id="adsterra-banner-slot" class="ad-box adsterra-banner-card">
+            <span class="ad-slot-tag">ADSTERRA &bull; BANNER 300x250</span>
+            <iframe
+              id="adsterra-banner-frame"
+              class="adsterra-banner-frame"
+              title="Sponsored Banner 300x250"
+              scrolling="no"
+              srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;background:transparent;display:flex;justify-content:center;align-items:center;'><script>atOptions = {'key':'4566b30d81b80b90613f9dc9a1fec345','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync='false' src='https://bauval.org/22/4566b30d81b80b90613f9dc9a1fec345'></script></body></html>"
+            ></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: TASK -->
+      <section id="page-task" class="page" aria-label="Task">
+        <div class="section-header">
+          <h2>&#128203; Tasks - पैसा कमाओ</h2>
+          <p>मेरे वाले और दुकान वाले Task पूरे करें और Proof Upload करके Coins कमाएं।</p>
+        </div>
+
+        <!-- 2. MERA TASK -->
+        <div class="card">
+          <div class="card-row">
+            <h3>2. &#9997;&#65039; मेरे वाले Task</h3>
+            <span id="my-tasks-count" class="badge badge-gold">1 Task</span>
+          </div>
+          <div id="myTasks" class="task-list-col"></div>
+        </div>
+
+        <!-- 3. DUKAN TASK -->
+        <div class="card">
+          <div class="card-row">
+            <h3>3. &#127978; दुकान वाले Task</h3>
+            <span id="shop-tasks-count" class="badge badge-blue">1 Task</span>
+          </div>
+          <div id="shopTasks" class="task-list-col"></div>
+        </div>
+
+        <!-- UPLOAD -->
+        <div id="uploadBox" class="card highlight-card hidden">
+          <div class="card-row">
+            <div class="card-info">
+              <span class="badge badge-green">IN-APP PROOF UPLOAD</span>
+              <h3>&#128228; Proof Upload करो</h3>
+              <p id="upload-selected-task">Task चुनें और Screenshot Upload करें</p>
+            </div>
+            <button
+              type="button"
+              id="close-upload-box-btn"
+              class="mini-link-btn"
+              onclick="closeUploadBox()"
+            >
+              Close
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="pick-proof-btn"
+            class="secondary-btn full-btn"
+            onclick="triggerProofPicker()"
+          >
+            &#128247; Screenshot चुनें
+          </button>
+
+          <input
+            type="file"
+            id="proof"
+            accept="image/*"
+            class="proof-file-input"
+            aria-label="Choose task proof screenshot"
+          />
+
+          <div id="proof-preview-wrap" class="screenshot-preview-wrap hidden">
+            <img
+              id="proof-preview-img"
+              class="task-screenshot-preview"
+              alt="Task Proof Preview"
+            />
+          </div>
+
+          <button
+            type="button"
+            id="submit-proof-btn"
+            class="approve-btn full-btn"
+            onclick="submitProof()"
+          >
+            Upload करो
+          </button>
+
+          <p id="uploadMsg" class="withdraw-msg hidden" role="status"></p>
+        </div>
+
+        <!-- ADMIN -->
+        <button
+          type="button"
+          id="open-task-admin-btn"
+          class="task-admin-toggle-btn full-btn hidden"
+          onclick="openAdmin()"
+        >
+          &#128272; Admin - Task डालो
+        </button>
+
+        <div id="task-admin-box" class="card hidden">
+          <div class="card-row">
+            <h3>Admin Panel • Task डालो</h3>
+            <button
+              type="button"
+              id="close-task-admin-btn"
+              class="mini-link-btn"
+              onclick="closeTaskAdmin()"
+            >
+              Hide
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label for="adminNum">Admin Password डालो:</label>
+            <input
+              id="adminNum"
+              type="password"
+              placeholder="Admin Password डालो"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="taskType">Task Category:</label>
+            <select id="taskType">
+              <option value="my">2. मेरा Task</option>
+              <option value="shop">3. दुकान वाला Task</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="newTask">Task का नाम:</label>
+            <input
+              id="newTask"
+              type="text"
+              maxlength="80"
+              placeholder="Task का नाम"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="newPrice">पैसा (&#8377;):</label>
+            <input
+              id="newPrice"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="10000"
+              placeholder="पैसा - Ex: 10"
+            />
+          </div>
+
+          <button
+            type="button"
+            id="add-task-btn"
+            class="primary-btn full-btn"
+            onclick="addTask()"
+          >
+            Task Add करो
+          </button>
+
+          <p id="taskAdminMsg" class="withdraw-msg hidden" role="status"></p>
+        </div>
+
+        <!-- DOWNLOAD TASK: App Download करो - 100 Coin -->
+        <div id="download-task-card" class="card highlight-card">
+          <div class="card-row">
+            <div class="card-info">
+              <span class="badge badge-gold">DOWNLOAD TASK &bull; +100 COINS</span>
+              <h3>App Download करो - 100 Coin</h3>
+              <p id="download-task-desc">1. App Download करें &bull; 2. Screenshot Upload करें &bull; 3. Admin Approve करे तो +100 Coins आपके Account में आ जाएं!</p>
+            </div>
+            <span id="download-task-status-pill" class="status-pill pending">NEW</span>
+          </div>
+
+          <div class="admin-req-actions">
+            <button
+              type="button"
+              id="download-task-app-btn"
+              class="secondary-btn"
+            >
+              1. App Download
+            </button>
+            <button
+              type="button"
+              id="download-task-upload-btn"
+              class="primary-btn"
+            >
+              2. Screenshot Upload
+            </button>
+          </div>
+
+          <input
+            type="file"
+            id="download-screenshot-file"
+            accept="image/*"
+            class="hidden"
+          />
+
+          <div id="download-task-preview-wrap" class="screenshot-preview-wrap hidden">
+            <img
+              id="download-task-preview-img"
+              class="task-screenshot-preview"
+              alt="Download Task Screenshot Preview"
+            />
+            <div class="admin-req-actions">
+              <button
+                type="button"
+                id="download-task-change-btn"
+                class="secondary-btn"
+              >
+                Change Photo
+              </button>
+              <button
+                type="button"
+                id="download-task-submit-btn"
+                class="approve-btn"
+              >
+                Submit (+100 Coins)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AD_SLOT_3: Rewarded Ad (+10 Coin Button) -->
+        <div class="card highlight-card">
+          <div class="card-row">
+            <div class="card-info">
+              <span class="badge badge-gold">AD_SLOT_3 • Rewarded Ad</span>
+              <h3>Watch Ad +10 Coin</h3>
+              <p>Watch a short rewarded ad to collect +10 Coins instantly.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="watch-rewarded-ad-btn"
+            class="primary-btn full-btn"
+          >
+            Watch Ad +10 Coin
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-row">
+            <div class="card-info">
+              <span class="badge badge-gold">VIDEO REWARD</span>
+              <h3>Watch Video +10 Coin</h3>
+              <p>Watch a quick video clip and collect +10 Coins.</p>
+            </div>
+            <button
+              type="button"
+              id="watch-video-btn"
+              class="secondary-btn"
+              onclick="watchVideo()"
+            >
+              Watch +10
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-row">
+            <div class="card-info">
+              <span class="badge badge-green">DAILY BONUS</span>
+              <h3>Daily Check-in</h3>
+              <p>Claim +10 bonus Coins once every day.</p>
+            </div>
+            <button
+              type="button"
+              id="daily-checkin-btn"
+              class="secondary-btn"
+            >
+              Claim +10
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-row">
+            <div class="card-info">
+              <span id="share-task-badge" class="badge badge-green">1 TIME / DAY</span>
+              <h3>Share App +10 Coin</h3>
+              <p id="share-task-desc">Share TapCoin on WhatsApp or Telegram for +10 Coins.</p>
+            </div>
+            <button
+              type="button"
+              id="share-app-btn"
+              class="secondary-btn"
+            >
+              Share Now
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-row">
+            <div class="card-info">
+              <span class="badge badge-blue">REFER &amp; EARN</span>
+              <h3>Refer Friend +10 Coin</h3>
+              <p>Invite a friend to TapCoin and get +10 Coins.</p>
+            </div>
+            <button
+              type="button"
+              id="refer-friend-btn"
+              class="secondary-btn"
+              onclick="referFriend()"
+            >
+              Refer +10
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-row">
+            <div class="card-info">
+              <span class="badge badge-blue">TAP MILESTONE</span>
+              <h3>Reach 25 Taps</h3>
+              <p id="milestone-status">Progress: 0 / 25 taps</p>
+            </div>
+            <button
+              type="button"
+              id="milestone-claim-btn"
+              class="secondary-btn"
+              disabled
+            >
+              +25 Coins
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: WITHDRAW (ONLY UPI) -->
+      <section id="page-withdraw" class="page" aria-label="Withdraw">
+        <div class="section-header">
+          <h2>&#128176; Withdraw</h2>
+          <p>Only UPI Payout &bull; Min &#8377;50 (100 Coins = &#8377;1)</p>
+        </div>
+
+        <div class="card highlight-card">
+          <div class="card-row">
+            <div class="card-info">
+              <span class="badge badge-gold">WITHDRAW - ONLY UPI</span>
+              <h3>Balance: <strong id="withdraw-rupee-balance">&#8377;0.00</strong></h3>
+              <p>Available Coins: <strong id="withdraw-coins-balance">0</strong> Coins (&#8377;50 = 5,000 Coins)</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="amount">Amount डालो:</label>
+            <input
+              type="number"
+              id="amount"
+              inputmode="decimal"
+              min="50"
+              step="1"
+              placeholder="Min &#8377;50"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="upi">UPI ID डालो:</label>
+            <input
+              type="text"
+              id="upi"
+              placeholder="Ex - piyush@paytm"
+              autocomplete="off"
+            />
+          </div>
+
+          <button
+            type="button"
+            id="withdraw-upi-btn"
+            class="upi-withdraw-btn full-btn"
+            onclick="withdrawUPI()"
+          >
+            UPI से Withdraw करो
+          </button>
+
+          <p id="msg" class="withdraw-msg hidden" role="status"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-row">
+            <h3>My Withdraw Requests</h3>
+            <span class="badge badge-green">UPI ONLY</span>
+          </div>
+          <ul id="user-withdraw-list" class="history-list">
+            <li class="history-empty">No withdraw requests yet.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Recent Activity</h3>
+          <ul id="activity-history-list" class="history-list">
+            <li class="history-empty">No activity yet. Start tapping!</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- PAGE 4: PROFILE -->
+      <section id="page-profile" class="page" aria-label="Profile">
+        <div class="section-header">
+          <h2>Player Profile</h2>
+          <p>Manage your TapCoin profile &amp; stats.</p>
+        </div>
+
+        <div class="card profile-hero">
+          <div id="profile-avatar" class="avatar-circle">T</div>
+          <div>
+            <h3 id="profile-name-display">TapCoin Player</h3>
+            <p id="profile-mobile-line" class="profile-mobile-tag">Mobile: -</p>
+            <p id="profile-stats-line">0 Coins • 0 Total Taps</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Update Name</h3>
+          <div class="form-group">
+            <label for="profile-name-input">Display Name</label>
+            <input
+              type="text"
+              id="profile-name-input"
+              placeholder="Enter your name"
+              maxlength="24"
+            />
+          </div>
+          <button
+            type="button"
+            id="save-profile-btn"
+            class="primary-btn full-btn"
+          >
+            Save Profile
+          </button>
+        </div>
+
+        <div id="profile-admin-card" class="card hidden">
+          <div class="card-row">
+            <div class="card-info">
+              <h3>Admin Panel</h3>
+              <p>Manage players, block/delete users &amp; withdraw requests.</p>
+            </div>
+            <button
+              type="button"
+              id="open-admin-from-profile"
+              class="secondary-btn"
+            >
+              &#128272; Admin (<span id="profile-pending-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="profile-apk-card" class="card highlight-card">
+          <div class="card-row">
+            <div class="card-info">
+              <span class="badge badge-gold">APK DOWNLOAD &amp; SHARE</span>
+              <h3>&#128229; APK डाउनलोड और शेयर करें</h3>
+              <p>मोबाइल में सीधे <strong>TapCoin.apk</strong> सेव करें या WhatsApp / Google Drive पर भेजकर Instagram के लिए लिंक बनाएं।</p>
+            </div>
+          </div>
+
+          <div class="share-actions-col">
+            <button
+              type="button"
+              id="save-apk-btn"
+              class="approve-btn full-btn"
+              onclick="saveApkToPhone()"
+            >
+              &#128229; Save TapCoin.apk to Mobile
+            </button>
+            <button
+              type="button"
+              id="share-apk-whatsapp-btn"
+              class="share-platform-btn share-whatsapp"
+              onclick="shareApkFile(true)"
+            >
+              &#128228; Share APK on WhatsApp
+            </button>
+            <button
+              type="button"
+              id="share-apk-drive-btn"
+              class="secondary-btn full-btn"
+              onclick="shareApkFile(false)"
+            >
+              &#128279; Upload to Drive / Other Apps
+            </button>
+          </div>
+
+          <p id="apk-action-msg" class="withdraw-msg hidden" role="status"></p>
+        </div>
+
+        <div class="card">
+          <h3>AdMob Slots Ready</h3>
+          <ul class="slot-checklist">
+            <li><strong>AD_SLOT_1:</strong> Top Banner Ad (Home)</li>
+            <li><strong>AD_SLOT_2:</strong> Interstitial Ad (Every 10 Taps)</li>
+            <li><strong>AD_SLOT_3:</strong> Rewarded Ad (+10 Coin Button)</li>
+            <li><strong>AD_SLOT_4:</strong> App Open Ad (On Launch)</li>
+            <li><strong>AD_SLOT_5:</strong> Rewarded Interstitial Ad</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-row">
+            <div class="card-info">
+              <h3>Account Session</h3>
+              <p id="account-mobile-info">Logged in mobile: -</p>
+              <p id="account-cloud-email" class="mini-label">Firebase Cloud: Connected</p>
+            </div>
+            <div class="session-actions-col">
+              <button
+                type="button"
+                id="logout-btn"
+                class="reject-btn logout-action-btn"
+                onclick="logout()"
+              >
+                Logout
+              </button>
+              <button
+                type="button"
+                id="switch-google-profile-btn"
+                class="mini-link-btn"
+                onclick="switchGoogleAccount()"
+              >
+                Switch Google
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: ADMIN PANEL - PAPPU -->
+      <section id="page-admin" class="page" aria-label="Admin Panel">
+        <div class="section-header admin-header-row">
+          <div>
+            <h2>&#128272; Admin Panel - Pappu</h2>
+            <p>Manage players, block/delete accounts &amp; approve requests.</p>
+          </div>
+          <button
+            type="button"
+            id="admin-back-btn"
+            class="mini-link-btn"
+            onclick="hideAdmin()"
+          >
+            Back
+          </button>
+        </div>
+
+        <div id="admin-download-tasks-card" class="card">
+          <div class="card-row">
+            <h3>Task Proof Approvals</h3>
+            <span id="admin-download-pending-badge" class="badge badge-gold">0 Pending</span>
+          </div>
+          <div id="admin-download-tasks-list" class="admin-request-list">
+            <p class="history-empty">No pending task proof screenshots.</p>
+          </div>
+        </div>
+
+        <div id="admin-custom-tasks-card" class="card">
+          <div class="card-row">
+            <h3>Admin Added Tasks</h3>
+            <span id="admin-custom-tasks-badge" class="badge badge-blue">0 Custom</span>
+          </div>
+          <div id="admin-custom-tasks-list" class="admin-request-list">
+            <p class="history-empty">No custom tasks added yet.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-row">
+            <h3>Pending Requests</h3>
+            <span id="admin-pending-badge" class="badge badge-gold">0 Pending</span>
+          </div>
+          <div id="admin-pending-list" class="admin-request-list">
+            <p class="history-empty">No pending requests.</p>
+          </div>
+        </div>
+
+        <div id="adminBox" class="card">
+          <div class="admin-totals-bar">
+            <span>Total Players: <strong id="totalUsers">0</strong></span>
+            <span>Total Coins: <strong id="totalCoins">0</strong></span>
+          </div>
+
+          <div class="form-group">
+            <label for="search">Search Players</label>
+            <input
+              type="text"
+              id="search"
+              placeholder="नाम / ID से खोजो"
+              onkeyup="renderAdmin()"
+            />
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>ID</th>
+                  <th>Mobile</th>
+                  <th>Coins</th>
+                  <th>Block</th>
+                  <th>Delete</th>
+                </tr>
+              </thead>
+              <tbody id="userList"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BANNER AD - AB 10 WALA -->
+    <div id="banner" class="ad-box ad-bottom-banner">
+      <!-- AdMob Banner ID: .../10... -->
+      <span class="ad-slot-tag">BANNER AD &bull; AB 10 WALA</span>
+      <div id="banner-ad" class="ad-here-text">Banner Ad Yaha Aayega</div>
+    </div>
+
+    <!-- Bottom 4 Navigation Buttons: Home, Task, Withdraw, Profile -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button type="button" class="nav-btn active" data-page="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-page="task">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+        </svg>
+        <span>Task</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-page="withdraw">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+        </svg>
+        <span>Withdraw</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-page="profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+        </svg>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Full-Screen Ad Modal for AD_SLOT_2 (Interstitial), AD_SLOT_3 (Rewarded), AD_SLOT_4 (App Open), AD_SLOT_5 (Rewarded Interstitial) -->
+  <div id="fullscreen-ad-modal" class="ad-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ad-modal-slot">
+    <div class="ad-modal-card">
+      <div class="ad-modal-header">
+        <span id="ad-modal-slot" class="ad-slot-tag">AD_SLOT_4 • App Open Ad</span>
+        <button type="button" id="ad-modal-close-x" class="ad-close-x" aria-label="Close Ad">&times;</button>
+      </div>
+
+      <div class="ad-box ad-fullscreen-box">
+        <div class="ad-here-text">Ad Here</div>
+        <p id="ad-modal-desc" class="ad-sub-hint">Placeholder for Real AdMob ID</p>
+      </div>
+
+      <button type="button" id="ad-modal-action-btn" class="primary-btn full-btn">
+        Continue to App
+      </button>
+    </div>
+  </div>
+
+  <!-- Share App Modal (WhatsApp / Telegram) -->
+  <div id="share-modal" class="ad-modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="ad-modal-card">
+      <div class="ad-modal-header">
+        <span id="share-modal-title" class="ad-slot-tag">SHARE APP • +10 COINS (1/DAY)</span>
+        <button type="button" id="share-modal-close-x" class="ad-close-x" aria-label="Close Share">&times;</button>
+      </div>
+
+      <p class="card-desc">TapCoin App Download करो, Tap करके पैसे कमाओ! &#128176;<br />Install करके Login करो — WhatsApp या Telegram पर Share करके +10 Coins पाएं:</p>
+      <div id="share-link-preview" class="share-link-box">https://ais-pre-v52zgiylpztasawqq4u3ew-1015863730839.asia-southeast1.run.app</div>
+
+      <div class="share-actions-col">
+        <button type="button" id="share-whatsapp-btn" class="share-platform-btn share-whatsapp">
+          Share on WhatsApp
+        </button>
+        <button type="button" id="share-telegram-btn" class="share-platform-btn share-telegram">
+          Share on Telegram
+        </button>
+        <button type="button" id="share-modal-apk-btn" class="approve-btn full-btn" onclick="shareApkFile(true)">
+          &#128229; Share TapCoin.apk File (WhatsApp)
+        </button>
+        <button type="button" id="share-other-btn" class="secondary-btn full-btn">
+          Other Apps / Copy Link
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Password Modal -->
+  <div id="admin-password-modal" class="ad-modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-pw-title">
+    <div class="ad-modal-card">
+      <div class="ad-modal-header">
+        <span id="admin-pw-title" class="ad-slot-tag">&#128272; ADMIN PANEL - PAPPU</span>
+        <button type="button" id="admin-pw-close-x" class="ad-close-x" aria-label="Close Password Dialog">&times;</button>
+      </div>
+
+      <p class="card-desc">Admin Password डालो:</p>
+      <div class="form-group">
+        <input
+          type="password"
+          id="admin-password-input"
+          placeholder="Admin Password डालो"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="admin-req-actions">
+        <button type="button" id="admin-pw-cancel-btn" class="secondary-btn">Cancel</button>
+        <button type="button" id="admin-pw-submit-btn" class="primary-btn">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Player Confirmation Modal -->
+  <div id="delete-confirm-modal" class="ad-modal hidden" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title">
+    <div class="ad-modal-card">
+      <div class="ad-modal-header">
+        <span id="delete-confirm-title" class="ad-slot-tag">CONFIRM DELETE</span>
+        <button type="button" id="delete-confirm-close-x" class="ad-close-x" aria-label="Close Confirm">&times;</button>
+      </div>
+
+      <p id="delete-confirm-message" class="card-desc">क्या इस User को Delete करना है?</p>
+
+      <div class="admin-req-actions">
+        <button type="button" id="delete-cancel-btn" class="secondary-btn">Cancel</button>
+        <button type="button" id="delete-confirm-btn" class="reject-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screenshot Full Viewer Modal -->
+  <div id="screenshot-viewer-modal" class="ad-modal hidden" role="dialog" aria-modal="true" aria-labelledby="screenshot-viewer-title">
+    <div class="ad-modal-card">
+      <div class="ad-modal-header">
+        <span id="screenshot-viewer-title" class="ad-slot-tag">TASK SCREENSHOT PROOF</span>
+        <button type="button" id="screenshot-viewer-close-x" class="ad-close-x" aria-label="Close Screenshot">&times;</button>
+      </div>
+      <img id="screenshot-viewer-img" class="screenshot-modal-img" alt="Uploaded Task Screenshot" />
+      <button type="button" id="screenshot-viewer-close-btn" class="secondary-btn full-btn">Close</button>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+
+  <!-- ===== REAL ADS - ADSTERRA ===== -->
+  <!-- 1. POPUNDER - सबसे ज्यादा पैसा -->
+  <script async data-cfasync="false" src="https://bauval.org/14/885cfb170b6a60c94751de4df5a8a0d9"></script>
+
+  <!-- 2. SOCIAL BAR - दूसरा सबसे ज्यादा -->
+  <script async data-cfasync="false" src="https://abscloud.org/1/c9b775fb643f5f64369feda10b024327"></script>
+</body>
+</html>
