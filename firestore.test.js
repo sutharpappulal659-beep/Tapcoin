@@ -7,7 +7,7 @@ const { test, before, after, beforeEach } = require("node:test");
 const fs = require("node:fs");
 
 let testEnv;
-const PROJECT_ID = process.env.GCP_PROJECT || "demo-no-project";
+const PROJECT_ID = "demo-no-project";
 const ALICE_UID = "alice_uid_123";
 const BOB_UID = "bob_uid_456";
 const ADMIN_UID = "admin_uid_789";
@@ -18,8 +18,8 @@ const ALICE_PLAYER_ID = "TC" + ALICE_MOBILE;
 const BOB_MOBILE = "9123456780";
 const BOB_PLAYER_ID = "TC" + BOB_MOBILE;
 
-const [emulatorHost, emulatorPortStr] = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8085").split(":");
-const emulatorPort = parseInt(emulatorPortStr, 10);
+const emulatorHost = "127.0.0.1";
+const emulatorPort = 8085;
 
 function validCreatePayload(uid, mobile, overrides = {}) {
   const now = new Date(Date.now() - 5000);

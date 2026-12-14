@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A0C12" />
+  <title>TapCoin</title>
+  <style>
+    :root {
+      --bg: #0a0c12;
+      --surface: #131722;
+      --card: #181d2b;
+      --border: #2a3248;
+      --gold: #f5a623;
+      --gold-bright: #ffd166;
+      --gold-bg: rgba(245, 166, 35, 0.14);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      background: radial-gradient(circle at top center, #1b2033 0%, var(--bg) 60%);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(19, 23, 34, 0.95);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 15px;
+      color: #0a0c12;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold);
+      background: var(--gold-bg);
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .page {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tap-arena {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0 8px;
+      gap: 14px;
+    }
+
+    .tap-btn {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 5px solid var(--gold-bright);
+      background: radial-gradient(circle at 35% 30%, #ffe08a 0%, #f5a623 55%, #b86f00 100%);
+      color: #0a0c12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 12px 36px rgba(245, 166, 35, 0.35), inset 0 4px 12px rgba(255, 255, 255, 0.45);
+      transition: transform 0.08s ease;
+      user-select: none;
+    }
+
+    .tap-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tap-emblem {
+      font-size: 46px;
+      line-height: 1;
+    }
+
+    .tap-word {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .tap-per {
+      font-size: 14px;
+      font-weight: 800;
+      background: rgba(10, 12, 18, 0.14);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .float-gain {
+      position: absolute;
+      top: 12px;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(0);
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+
+    .float-gain.show {
+      opacity: 1;
+      transform: translateY(-34px);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card.highlight {
+      border-color: rgba(245, 166, 35, 0.55);
+      background: linear-gradient(180deg, rgba(245, 166, 35, 0.08) 0%, var(--card) 100%);
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      background: var(--gold-bg);
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+    }
+
+    .badge.green {
+      background: var(--green-bg);
+      color: #4ade80;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    p.muted {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .btn {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0a0c12;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .full {
+      width: 100%;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(19, 23, 34, 0.98);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      min-height: 52px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--gold-bright);
+      background: var(--gold-bg);
+    }
+
+    .nav-ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--gold);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">TC</div>
+        <div>
+          <div class="brand-title">TapCoin</div>
+          <div class="brand-sub" id="rupee-sub">₹0.00 (100 Coins = ₹1)</div>
+        </div>
+      </div>
+      <div class="coin-pill" id="header-coins">🪙 0</div>
+    </header>
+
+    <main class="main">
+      <!-- PAGE 1: TAP -->
+      <section id="page-tap" class="page active">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Per Tap</span>
+            <span class="stat-val" id="stat-per-tap">+1</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Auto / Sec</span>
+            <span class="stat-val" id="stat-auto">0/s</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Total Taps</span>
+            <span class="stat-val" id="stat-total-taps">0</span>
+          </div>
+        </div>
+
+        <div class="tap-arena">
+          <div class="float-gain" id="float-gain">+1</div>
+          <button type="button" class="tap-btn" id="tap-btn" aria-label="Tap to earn coins">
+            <span class="tap-emblem">🪙</span>
+            <span class="tap-word">TAP</span>
+            <span class="tap-per" id="tap-btn-per">+1 Coin</span>
+          </button>
+        </div>
+
+        <div class="card highlight">
+          <div class="row-between">
+            <div>
+              <span class="badge green">DAILY REWARD</span>
+              <h3>Daily Bonus (+100 Coins)</h3>
+              <p class="muted" id="daily-status-text">Ready to claim today!</p>
+            </div>
+            <button type="button" class="btn btn-green" id="daily-btn">Claim</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <span class="badge">OFFLINE SAVE</span>
+              <h3>Streak: <span id="streak-val">0</span> Days</h3>
+              <p class="muted">All coins &amp; upgrades are saved automatically on this device.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" id="reset-btn">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: UPGRADE SHOP -->
+      <section id="page-shop" class="page">
+        <div>
+          <h2>Upgrade Shop</h2>
+          <p class="muted">Spend Coins to boost Tap Power or earn passive Auto-Tap Coins.</p>
+        </div>
+        <div id="shop-list" class="list" style="gap: 12px;"></div>
+      </section>
+
+      <!-- PAGE 3: TASKS -->
+      <section id="page-tasks" class="page">
+        <div>
+          <h2>Offline Tasks</h2>
+          <p class="muted">Complete tap milestones to claim extra bonus Coins.</p>
+        </div>
+        <div id="tasks-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+      </section>
+
+      <!-- PAGE 4: WITHDRAW -->
+      <section id="page-withdraw" class="page">
+        <div>
+          <h2>UPI Withdraw</h2>
+          <p class="muted">Min ₹50 (5,000 Coins) • 100 Coins = ₹1</p>
+        </div>
+
+        <div class="card highlight">
+          <h3>Available: <span id="withdraw-balance">₹0.00 (0 Coins)</span></h3>
+          <div>
+            <label for="upi-amount">Amount (₹)</label>
+            <input id="upi-amount" type="number" min="50" placeholder="Min ₹50" />
+          </div>
+          <div>
+            <label for="upi-id">UPI ID</label>
+            <input id="upi-id" type="text" placeholder="Ex - name@upi" />
+          </div>
+          <button type="button" class="btn btn-gold full" id="withdraw-btn">Submit UPI Withdraw</button>
+        </div>
+
+        <div class="card">
+          <h3>Withdraw History</h3>
+          <ul id="withdraw-history" class="list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <nav class="nav" aria-label="Bottom Navigation">
+      <button type="button" class="nav-btn active" data-tab="tap">
+        <span class="nav-ico">🪙</span>
+        <span>Tap</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="shop">
+        <span class="nav-ico">⚡</span>
+        <span>Shop</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tasks">
+        <span class="nav-ico">📋</span>
+        <span>Tasks</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="withdraw">
+        <span class="nav-ico">💰</span>
+        <span>Withdraw</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "tapcoin_offline_single_v1";
+
+      const UPGRADES = [
+        { id: "tap_power", name: "Tap Power +1", desc: "Increase coins earned per tap", baseCost: 50, growth: 1.65, type: "tap", value: 1 },
+        { id: "golden_finger", name: "Golden Finger +5", desc: "Major boost to every tap", baseCost: 350, growth: 1.8, type: "tap", value: 5 },
+        { id: "auto_tapper", name: "Auto Tapper (+2/s)", desc: "Generates coins every second", baseCost: 200, growth: 1.7, type: "auto", value: 2 },
+        { id: "coin_factory", name: "Coin Factory (+10/s)", desc: "High-speed passive coin stream", baseCost: 1200, growth: 1.85, type: "auto", value: 10 }
+      ];
+
+      const MILESTONES = [
+        { id: "m_25", title: "Tap 25 Times", targetTaps: 25, reward: 50 },
+        { id: "m_100", title: "Tap 100 Times", targetTaps: 100, reward: 200 },
+        { id: "m_500", title: "Tap 500 Times", targetTaps: 500, reward: 1000 }
+      ];
+
+      function defaultState() {
+        return {
+          coins: 0,
+          totalTaps: 0,
+          streak: 0,
+          lastDailyDay: "",
+          upgrades: {
+            tap_power: 0,
+            golden_finger: 0,
+            auto_tapper: 0,
+            coin_factory: 0
+          },
+          claimedMilestones: [],
+          withdraws: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            upgrades: { ...base.upgrades, ...(parsed.upgrades || {}) },
+            claimedMilestones: Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones : [],
+            withdraws: Array.isArray(parsed.withdraws) ? parsed.withdraws : []
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function todayKey() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function getCoinsPerTap() {
+        return 1 + (state.upgrades.tap_power || 0) * 1 + (state.upgrades.golden_finger || 0) * 5;
+      }
+
+      function getAutoPerSec() {
+        return (state.upgrades.auto_tapper || 0) * 2 + (state.upgrades.coin_factory || 0) * 10;
+      }
+
+      function getUpgradeCost(upg) {
+        const lvl = state.upgrades[upg.id] || 0;
+        return Math.round(upg.baseCost * Math.pow(upg.growth, lvl));
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      function render() {
+        const perTap = getCoinsPerTap();
+        const autoSec = getAutoPerSec();
+        const rupees = (state.coins / 100).toFixed(2);
+
+        document.getElementById("header-coins").textContent = "🪙 " + state.coins.toLocaleString();
+        document.getElementById("rupee-sub").textContent = "₹" + rupees + " (100 Coins = ₹1)";
+        document.getElementById("stat-per-tap").textContent = "+" + perTap;
+        document.getElementById("stat-auto").textContent = autoSec + "/s";
+        document.getElementById("stat-total-taps").textContent = state.totalTaps.toLocaleString();
+        document.getElementById("tap-btn-per").textContent = "+" + perTap + " Coin" + (perTap > 1 ? "s" : "");
+        document.getElementById("streak-val").textContent = state.streak;
+
+        const claimedToday = state.lastDailyDay === todayKey();
+        const dailyBtn = document.getElementById("daily-btn");
+        const dailyText = document.getElementById("daily-status-text");
+        dailyBtn.disabled = claimedToday;
+        dailyBtn.textContent = claimedToday ? "Claimed" : "Claim";
+        dailyText.textContent = claimedToday ? "Come back tomorrow for your next bonus!" : "Ready to claim today!";
+
+        const shopEl = document.getElementById("shop-list");
+        shopEl.innerHTML = "";
+        UPGRADES.forEach((upg) => {
+          const lvl = state.upgrades[upg.id] || 0;
+          const cost = getUpgradeCost(upg);
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="row-between">
+              <div>
+                <span class="badge">Level ${lvl}</span>
+                <h3>${upg.name}</h3>
+                <p class="muted">${upg.desc}</p>
+              </div>
+              <button type="button" class="btn btn-gold" ${state.coins < cost ? "disabled" : ""}>
+                🪙 ${cost.toLocaleString()}
+              </button>
+            </div>
+          `;
+          card.querySelector("button").addEventListener("click", () => buyUpgrade(upg.id));
+          shopEl.appendChild(card);
+        });
+
+        const tasksEl = document.getElementById("tasks-list");
+        tasksEl.innerHTML = "";
+        MILESTONES.forEach((m) => {
+          const claimed = state.claimedMilestones.includes(m.id);
+          const ready = state.totalTaps >= m.targetTaps && !claimed;
+          const progress = Math.min(state.totalTaps, m.targetTaps);
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="row-between">
+              <div>
+                <span class="badge ${claimed ? "green" : ""}">${claimed ? "COMPLETED" : progress + " / " + m.targetTaps + " TAPS"}</span>
+                <h3>${m.title}</h3>
+                <p class="muted">Reward: +${m.reward} Coins</p>
+              </div>
+              <button type="button" class="btn ${ready ? "btn-green" : "btn-ghost"}" ${!ready ? "disabled" : ""}>
+                ${claimed ? "Done" : "+" + m.reward}
+              </button>
+            </div>
+          `;
+          card.querySelector("button").addEventListener("click", () => claimMilestone(m.id));
+          tasksEl.appendChild(card);
+        });
+
+        document.getElementById("withdraw-balance").textContent = "₹" + rupees + " (" + state.coins.toLocaleString() + " Coins)";
+        const histEl = document.getElementById("withdraw-history");
+        histEl.innerHTML = "";
+        if (state.withdraws.length === 0) {
+          histEl.innerHTML = '<li><span class="muted">No withdraw requests yet.</span></li>';
+        } else {
+          state.withdraws.forEach((w) => {
+            const li = document.createElement("li");
+            li.innerHTML = `<span><strong>₹${w.rupees}</strong> → ${w.upi}</span><span class="badge green">${w.time}</span>`;
+            histEl.appendChild(li);
+          });
+        }
+      }
+
+      function buyUpgrade(id) {
+        const upg = UPGRADES.find((u) => u.id === id);
+        if (!upg) return;
+        const cost = getUpgradeCost(upg);
+        if (state.coins < cost) {
+          showToast("Not enough Coins!");
+          return;
+        }
+        state.coins -= cost;
+        state.upgrades[id] = (state.upgrades[id] || 0) + 1;
+        saveState();
+        render();
+        showToast("Upgraded " + upg.name + "!");
+      }
+
+      function claimMilestone(id) {
+        const m = MILESTONES.find((x) => x.id === id);
+        if (!m || state.claimedMilestones.includes(id) || state.totalTaps < m.targetTaps) return;
+        state.claimedMilestones.push(id);
+        state.coins += m.reward;
+        saveState();
+        render();
+        showToast("+" + m.reward + " Milestone Coins!");
+      }
+
+      document.getElementById("tap-btn").addEventListener("click", () => {
+        const gain = getCoinsPerTap();
+        state.coins += gain;
+        state.totalTaps += 1;
+        saveState();
+        render();
+
+        const fg = document.getElementById("float-gain");
+        fg.textContent = "+" + gain;
+        fg.classList.remove("show");
+        void fg.offsetWidth;
+        fg.classList.add("show");
+      });
+
+      document.getElementById("daily-btn").addEventListener("click", () => {
+        const today = todayKey();
+        if (state.lastDailyDay === today) return;
+        state.lastDailyDay = today;
+        state.streak += 1;
+        state.coins += 100;
+        saveState();
+        render();
+        showToast("+100 Daily Bonus Coins!");
+      });
+
+      document.getElementById("withdraw-btn").addEventListener("click", () => {
+        const amt = parseFloat(document.getElementById("upi-amount").value);
+        const upi = document.getElementById("upi-id").value.trim();
+        if (!Number.isFinite(amt) || amt < 50) {
+          showToast("Minimum ₹50 required!");
+          return;
+        }
+        if (!upi || !upi.includes("@")) {
+          showToast("Enter a valid UPI ID!");
+          return;
+        }
+        const neededCoins = Math.round(amt * 100);
+        if (state.coins < neededCoins) {
+          showToast("Need " + neededCoins.toLocaleString() + " Coins!");
+          return;
+        }
+        state.coins -= neededCoins;
+        state.withdraws.unshift({
+          rupees: amt,
+          upi: upi.replace(/[<>&"']/g, ""),
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
+        state.withdraws = state.withdraws.slice(0, 20);
+        document.getElementById("upi-amount").value = "";
+        document.getElementById("upi-id").value = "";
+        saveState();
+        render();
+        showToast("₹" + amt + " withdraw request saved!");
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        if (confirm("Reset local TapCoin progress?")) {
+          state = defaultState();
+          saveState();
+          render();
+          showToast("Progress reset");
+        }
+      });
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + target));
+        });
+      });
+
+      setInterval(() => {
+        const autoSec = getAutoPerSec();
+        if (autoSec > 0) {
+          state.coins += autoSec;
+          saveState();
+          render();
+        }
+      }, 1000);
+
+      render();
+    })();
+  </script>
+</body>
+</html>

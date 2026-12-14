@@ -1,0 +1,9 @@
+{
+  "name": "tapcoin",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');\"",
+    "test:rules": "node --test firestore.test.js"
+  }
+}
