@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Message
 import android.util.Base64
@@ -677,6 +678,9 @@ fun TapCoinWebHost(
                         setSupportZoom(false)
                         builtInZoomControls = false
                         displayZoomControls = false
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            isAlgorithmicDarkeningAllowed = false
+                        }
                     }
 
                     CookieManager.getInstance().setAcceptCookie(true)
